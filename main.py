@@ -1,4 +1,8 @@
-import tkinter as tk, os
+import subprocess
+import json
+from pathlib import Path
+import tkinter as tk
+from tkinter import filedialog, simpledialog, ttk, messagebox
 
 class Launcher(tk.Tk):
     def __init__(self):
@@ -7,22 +11,58 @@ class Launcher(tk.Tk):
         self.title("Launcher")
         self.geometry("640x480")
 
-        bar = tk.Frame(self)
+        self.gameslist = tk.Listbox(self, font=("jetBrains mono", 12), activestyle="none")
+        self.gameslist.pack(expand=True, fill="both", padx=10, pady=(0, 10))
+        self.config_path = Path.home() / "launcher_config.json"
+
+        try:
+            with self.config_path.open("r", encoding="utf-8") as f:
+                self.games = json.load(f)
+        except FileNotFoundError:
+            self.games = {}
+        for game in self.games:
+            self.gameslist.insert(tk.END, game)
+        
+        bar = ttk.Frame(self)
         bar.pack(fill="x", padx=10, pady=(0, 10))
-        tk.Button(self, text='Launch', command=self.launch).pack(side="left")
-        tk.Button(self, text='Add', command = self.add).pack(side="left")
-        tk.Button(self, text='Remove', command = self.remove).pack(side="left")
+        ttk.Button(bar, text='Launch', command=self.launch).pack(side="left")
+        ttk.Button(bar, text='Add', command = self.add).pack(side="left")
+        ttk.Button(bar, text='Remove', command = self.remove).pack(side="left")
 
     def launch(self):
-        pass
+        if self.gameslist.curselection() != ():
+            cur = self.gameslist.curselection()
+            game_name = self.gameslist.get(cur)
+            game_path = Path(self.games[game_name])
+            try:
+                subprocess.Popen(args=[game_path], cwd=game_path.parent)
+            except OSError as e:
+                messagebox.showerror("Error", f'{e}')
+
 
     def add(self):
-        pass
+        game_name = simpledialog.askstring(title="Add Game", prompt="Name for this game")
+        if game_name:
+            game_path = filedialog.askopenfilename()
+            if game_path:
+                if game_name not in self.games:
+                    self.games[game_name] = game_path
+                    self.gameslist.insert(tk.END, game_name)
+                    self.save()
+                else:
+                    messagebox.showerror("Error", "Names cannot be repeated")
 
     def remove(self):
-        pass
+        if self.gameslist.curselection() != ():
+            cur = self.gameslist.curselection()
+            game = self.gameslist.get(cur)
+            self.gameslist.delete(cur)
+            self.games.pop(game)
+            self.save()
 
-
+    def save(self):
+        with self.config_path.open("w", encoding="utf-8") as f:
+            json.dump(self.games, f, indent=4)
 
 if __name__ == "__main__":
     Launcher().mainloop()
