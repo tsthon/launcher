@@ -56,7 +56,7 @@ class Launcher(ttk.Window):
                     self.gameslist.insert(tk.END, game_name)
                     self.save()
                 else:
-                    messagebox.showerror("Error", "Names cannot be repeated")
+                    messagebox.showerror("Error", "Names must be unique")
 
     def remove(self):
         if self.gameslist.curselection() != ():
