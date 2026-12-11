@@ -1,6 +1,6 @@
 # Launcher
 
-A simple game launcher built with tkinter and ttkbootstrap.
+A very simple game launcher built with tkinter and ttkbootstrap.
 
 ## Setup
 
