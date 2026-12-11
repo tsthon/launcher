@@ -1,19 +1,25 @@
-import subprocess
-import json
+import subprocess, json
 from pathlib import Path
+# pyrefly: ignore[missing-import]
+import ttkbootstrap as ttk
 import tkinter as tk
-from tkinter import filedialog, simpledialog, ttk, messagebox
+from tkinter import filedialog, simpledialog, messagebox
 
-class Launcher(tk.Tk):
+class Launcher(ttk.Window):
     def __init__(self):
-        super().__init__()
+        super().__init__(themename="darkly")
 
         self.title("Launcher")
         self.geometry("640x480")
 
-        self.gameslist = tk.Listbox(self, font=("jetBrains mono", 12), activestyle="none")
+        self.gameslist = tk.Listbox(self, font=("jetBrains mono", 12), 
+        activestyle="none", bg=self.style.colors.bg, 
+        fg=self.style.colors.fg, selectbackground=self.style.colors.inputbg,
+        selectforeground=self.style.colors.inputfg, highlightthickness=0,
+        borderwidth=0, relief="flat"
+        )
         self.gameslist.pack(expand=True, fill="both", padx=10, pady=(0, 10))
-        self.config_path = Path.home() / "launcher_config.json"
+        self.config_path = Path(__file__).parent / "launcher_config.json"
 
         try:
             with self.config_path.open("r", encoding="utf-8") as f:
